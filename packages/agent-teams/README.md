@@ -212,6 +212,8 @@ sent message expands its inline text.
 pi install npm:@fradser/pi-agent-teams
 ```
 
+Subagents is included; no separate install is needed.
+
 Run `/reload` after installation. `/agent-teams` is the human management
 surface for Presence, Work, diagnostics, and exact-session stop controls.
 

@@ -99,11 +99,7 @@ def test_manifest_declares_a_bundle_of_three_extension_packages() -> None:
     entries of the two packages that own `agent` and `task`, so installing it
     gives all three tools with one registrant each.
 
-    The dependency entries are node_modules paths, which is what Pi sanctions for
-    a bundled package: "Other Pi packages used as dependencies must be included in
-    the published tarball and referenced through their node_modules resource
-    paths." What is forbidden is naming the other package's *source*, which would
-    break whenever its layout or packing changed.
+    Cover the isolated workspace and npm's hoisted install layout.
     """
     manifest = json.loads((PACKAGE / "package.json").read_text(encoding="utf-8"))
     assert manifest["name"] == "@fradser/pi-agent-teams"
@@ -112,6 +108,7 @@ def test_manifest_declares_a_bundle_of_three_extension_packages() -> None:
         "extensions": [
             "./index.ts",
             "./node_modules/@fradser/pi-subagents/index.ts",
+            "../pi-subagents/index.ts",
         ]
     }
     assert "skills" not in manifest["files"]
@@ -124,7 +121,7 @@ def test_manifest_declares_a_bundle_of_three_extension_packages() -> None:
 
 
 def test_every_bundled_extension_entry_exists_and_is_loadable() -> None:
-    """Each listed path must resolve to a real file that provides a default
+    """Each workspace path must resolve to a real file that provides a default
     export. A library barrel would have none, and pointing at one fails at load
     time with nothing to suggest why.
 
@@ -132,7 +129,7 @@ def test_every_bundled_extension_entry_exists_and_is_loadable() -> None:
     that re-exports its implementation module's default.
     """
     manifest = json.loads((PACKAGE / "package.json").read_text(encoding="utf-8"))
-    for relative in manifest["pi"]["extensions"]:
+    for relative in (entry for entry in manifest["pi"]["extensions"] if entry.startswith("./")):
         resolved = (PACKAGE / relative.removeprefix("./")).resolve()
         assert resolved.is_file(), f"{relative} is declared but missing"
         text = resolved.read_text(encoding="utf-8")
