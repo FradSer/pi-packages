@@ -16,7 +16,8 @@
     "publish": "bun run check && bun scripts/publish-release.mjs",
     "publish:dry-run": "bun run pack:check",
     "typecheck": "bun x tsc --noEmit -p tsconfig.extensions.json",
-    "check": "bun run test && bun run typecheck && bun run pack:check",
+    "check": "bun run test && bun run typecheck && bun run pack:check && bun run check:agent-teams-packed",
+    "check:agent-teams-packed": "node scripts/check-agent-teams-packed.mjs",
     "pack:check": "bun scripts/publish-release.mjs --check"
   },
   "devDependencies": {
