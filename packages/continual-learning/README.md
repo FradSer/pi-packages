@@ -723,7 +723,7 @@ All three automatic phases default to `apply`, preserving existing behavior.
 `propose` validates and saves a private plan without changing learned files;
 `off` skips that phase. For example, setting the Harness phase to `propose` from the `/learning`
 policy view leaves automatic Memory and AGENTS.md behavior unchanged. Policies are stored in
-`<agent-dir>/memory/settings.json` under `automaticPhases`, keyed by `memory`,
+`<agent-dir>/continual-learning.json` under `automaticPhases`, keyed by `memory`,
 `harness` and `agents`. An explicit request through `/learning` and full maintenance still apply
 validated current plans; the existing `agentsMd.disabled` setting remains
 authoritative. AGENTS extraction is saved as a proposal if it would write to

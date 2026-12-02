@@ -181,7 +181,7 @@ def test_output_artifact_protections_and_invalid_diagnostics_remain_registered(t
 
 
 def test_automatic_add_preserves_legacy_only_target_and_reserves_legacy_names(tmp_path: Path) -> None:
-    from test_harness_flat_unification import cases, evidence, rule, snapshot
+    from support import cases, evidence, rule, snapshot
     result = run_bun(f'''
       process.env.PI_CODING_AGENT_DIR={json.dumps(str(tmp_path/'agent'))};
       import fs from 'node:fs';import path from 'node:path';

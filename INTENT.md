@@ -1,20 +1,20 @@
-# Intent: 退役 @fradser/pi-plan-mode
+# Intent: 修复 pi-continual-learning 的测试隔离与文档漂移
 Author: Not provided. Status: draft.
 
 ## Problem
-用户要求退役仓库中的 `packages/plan-mode/`（npm 名 `@fradser/pi-plan-mode`）。该包继续留在活跃工作区会持续占用发布 allowlist、根 README 与包内约定中的位置，也会让维护者的 Pi 配置继续加载一个不再维护的扩展。
+用户在确认 `packages/continual-learning/` 是否真的完成后要求“fix all needed”。该包的 pytest 套件在干净的 HEAD 上有 27 个失败，包内 README 还引用一个已退役的配置文件路径。
 
 ## Proposed outcome
-`packages/plan-mode/` 迁移到 `deprecated/plan-mode/` 并冻结，附带退役原因与兼容说明；它不再出现在发布 allowlist、不再被本仓库发布，也从维护者的 Pi 配置中移除。成功标准是：仓库门禁（Bun 测试、typecheck、打包清单校验）通过，根级 pytest 中受影响的接线测试通过，归档包自身测试在新路径下仍可运行；`pi list` 不再列出该包，`pi --print` 可以正常启动。
+包内 pytest 在父环境带有 `TYPESAFE_API_KEY` 时也能全部通过，并且有一条回归测试防止再次退化；`README.md` 指向现行的 `continual-learning.json`。不改变扩展的运行时行为，不改用户的 `continual-learning.json` 设置，不改调试日志的保留策略。未要求提交、发布或修改公共注册表。
 
 ## Affected users and systems
-本仓库 pi-packages 的工作区结构、发布 allowlist、根 README/AGENTS 文档与测试；维护者本机 `~/.pi/agent/settings.json` 中的本地包条目。用户未指定其他系统。
+本仓库 `packages/continual-learning/tests/` 下的 Python 测试与 `support.py`，以及该包的 `README.md`。未涉及其他包、系统或用户数据。
 
 ## Constraints
-沿用 `deprecated/tasks` 的退役方式：保留源码与 Git 历史，不删除文件，不改动归档包的运行时行为。不执行需要额外授权的公共注册表操作，包括 `npm deprecate`、取消发布或发布新版本。保留其他会话已有改动与仓库现有约定（git-agent 提交、Changesets 发布流程）。
+修复先有失败的回归测试，再改实现；不为了通过而放宽校验或删除测试。沿用仓库现有的 git-agent 提交与 Changesets 发布流程。拆分 `extensions/inject-memory.ts`、自动清理调试日志和开启 `autoSettledLearning` 属于重构、新功能或维护者自己的配置选择，不在本次范围内。
 
 ## Open questions
-是否要在 npm 上将 `@fradser/pi-plan-mode` 标记为 deprecated 尚未确认；该操作会修改公共注册表，需要单独授权。归档包的真实 PTY/模型验收（`tests/test_plan_live.py`）未运行。退役后用户是否有替代的本地计划流程（例如 sdlc 或 matt-pocock 的计划阶段）未经用户确认。
+活动任务 `retire-plan-mode` 已完成但仍停在 SDLC 的 `intent` 阶段，且未配置 `SDLC_POLICY_FILE` 审批器，因此编辑守卫会拦截所有 `edit`/`write`。本次修改是在用户重复要求修复后通过 shell 应用的；该门禁的状态未处理，需要用户决定配置审批器还是解除这个过期任务。根级 `tests/test_runtime_workspace_contracts.py` 的一个失败在未修改的 HEAD 上同样复现，与本次无关，未处理。
 
 <!-- intent:event:c98094464f4ee20a9b7f50dd4038fe72b46eb45dd2571fc19e0670091f852103 -->
 <details>

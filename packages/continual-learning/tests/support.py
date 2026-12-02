@@ -139,7 +139,11 @@ def _merged_env(
     temp_dirs: tuple[str, ...],
     temporary: str,
 ) -> dict[str, str]:
-    merged = {**os.environ, **(env or {})}
+    # A TypeSafe key opts Jev in from the parent Pi environment. A contributor
+    # who configured it elsewhere must not change fixture outcomes, so a run
+    # only sees the value its own ``env`` passes.
+    merged = {key: value for key, value in os.environ.items() if key != "TYPESAFE_API_KEY"}
+    merged.update(env or {})
     # Path resolution now binds ownership. Never let an ordinary snippet claim
     # fixture projects under the developer's actual Pi agent directory.
     if not env or "PI_CODING_AGENT_DIR" not in env:

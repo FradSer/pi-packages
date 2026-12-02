@@ -699,6 +699,21 @@ def test_agent_triggered_memory_learns_once_before_the_answer_and_deduplicates_s
     assert [phase for phase in value["planners"] if phase == "memory"] == ["memory"], value["planners"]
 
 
+def test_inherited_typesafe_key_cannot_enable_jev_in_fixture_runs(monkeypatch) -> None:
+    # Given TYPESAFE_API_KEY in the contributor's parent environment, When the
+    # one subprocess harness runs a fixture that never opted in, Then the child
+    # does not inherit the key, Jev stays out and Memory learning applies; an
+    # explicit per-test value still reaches the child.
+    monkeypatch.setenv('TYPESAFE_API_KEY', 'inherited-parent-key')
+    value = run_bun_script(POLICY_HARNESS, "agent-memory-apply")
+    assert value["agentFirst"]["status"] == "applied" and value["agentFirst"]["operations"] == 1, value["agentFirst"]
+    assert "concise.md" in value["privateFiles"], value
+    assert "Jev semantic review" not in value["registryReceipt"]["screen"]["reasons"], value["registryReceipt"]
+    seen = _run_bun("console.log(JSON.stringify({key: process.env.TYPESAFE_API_KEY ?? null}))",
+                   env={'TYPESAFE_API_KEY': 'fixture-key'})
+    assert seen == {"key": "fixture-key"}, seen
+
+
 def test_in_process_organize_reports_one_final_outcome_row() -> None:
     value = run_bun_script(POLICY_HARNESS, "agent-memory-organize")
     assert len(value["resultContents"]) == 1, value
