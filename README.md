@@ -48,6 +48,8 @@ Durable child history is separated by parent Pi session and project. Reopening t
 pi install npm:@fradser/pi-agent-teams
 ```
 
+Subagents is included; no separate install is needed.
+
 ### [`@fradser/pi-btw`](packages/btw/)
 
 Answers side questions in a read-only overlay without adding them to the current session history.

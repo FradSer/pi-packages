@@ -48,6 +48,8 @@ TUI 操作行显示子代理名称和任务摘要，精确的会话与输入标�
 pi install npm:@fradser/pi-agent-teams
 ```
 
+已包含 Subagents，无需单独安装。
+
 ### [`@fradser/pi-btw`](packages/btw/)
 
 在只读浮层中回答旁路问题，不会把问题加入当前会话历史。
