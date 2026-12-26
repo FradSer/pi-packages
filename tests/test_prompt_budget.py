@@ -24,14 +24,8 @@ CEILINGS = {
     # Raised for the same change: a Worker must know its turn is bound to one
     # Assignment Attempt and must end the turn after a terminal outcome.
     "tmWorker": 2_150,
-    # Raised for the standalone capabilities the procedure catalog gained (`pr`,
-    # `retro`, glossary). Each one adds a listed entry the Leader must be able to
-    # route to, so the catalog grows by their names and one-line descriptions.
-    # Raised again to 4_700 for the eight user-invoked capabilities the catalog
-    # already carried but the prompt never named (grill-me among them). A user who
-    # says "grill me" had no route to the package at all. The section stays terse:
-    # one id and one short subject per entry, with a single call shape.
-    "mpInactiveCatalog": 4_700,
+    # One catalog listing with call shapes, including user-invoked capabilities.
+    "mpInactiveCatalog": 4_100,
     "utilPeerRecap": 1_550,
     "monitorSection": 800,
     "contextSection": 250,
@@ -95,15 +89,16 @@ def measure() -> dict[str, int]:
       on: (name, handler) => { hooks[`monitor:${name}`] = handler; },
       registerTool: (tool) => { monitorTools.set(tool.name, tool); },
       registerCommand: noop, registerMessageRenderer: noop, registerEntryRenderer: noop,
-      appendEntry: noop, setActiveTools: noop, getActiveTools: () => [],
+      appendEntry: noop, setActiveTools: noop, getActiveTools: () => ["bash", "monitor_start", "codemode"],
     } as never);
     registerContextGuidance({
       on: (name, handler) => { hooks[`context:${name}`] = handler; },
     } as never);
     const section = async (key: string) => {
-      // The hooks read structured prompt sections, so the measured event must carry them.
-      const result = await hooks[key]({ systemPrompt: '', systemPromptOptions: { sections: {} } }) as { systemPrompt?: string } | undefined;
-      return (result?.systemPrompt ?? '').length;
+      // Pi hooks mutate the section map in place and return no prompt.
+      const sections: Record<string, string> = {};
+      await hooks[key]({ systemPrompt: '', systemPromptOptions: { sections } });
+      return Object.values(sections).join("\\n").length;
     };
 
     console.log(JSON.stringify({
@@ -141,6 +136,7 @@ def test_every_injected_section_stays_within_its_documented_ceiling() -> None:
     measured = measure()
     assert set(measured) == set(CEILINGS), "every governed section is measured"
     for name, ceiling in CEILINGS.items():
+        assert measured[name] > 0, f"{name} missing from the budget fixture"
         assert measured[name] <= ceiling, f"{name} injected {measured[name]} chars, ceiling {ceiling}"
 
 

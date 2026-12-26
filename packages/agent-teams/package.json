@@ -36,7 +36,8 @@
   "pi": {
     "extensions": [
       "./index.ts",
-      "./node_modules/@fradser/pi-subagents/index.ts"
+      "./node_modules/@fradser/pi-subagents/index.ts",
+      "../pi-subagents/index.ts"
     ]
   },
   "dependencies": {

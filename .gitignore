@@ -38,6 +38,7 @@ Temporary Items
 
 ### Node ###
 # Logs
+.e2e/
 logs
 *.log
 npm-debug.log*

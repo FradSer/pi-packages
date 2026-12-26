@@ -12,6 +12,21 @@ permissions:
   contents: read
 
 jobs:
+  windows-live-sessions:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.1"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: Verify native Windows RPC startup without Unix socket errors
+        run: node --import tsx --test tests/official-e2e/live-sessions.e2e.ts
+
   check:
     runs-on: ubuntu-latest
     steps:

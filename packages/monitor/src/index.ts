@@ -299,7 +299,8 @@ export default function (pi: ExtensionAPI) {
     const description = safeDisplayText(extractTerminalDescription(details, message.content));
     const status = extractTerminalStatus(details, message.content);
 
-    const report = () => details
+    // Older session entries can contain only delivery metadata.
+    const report = () => details?.result
       ? formatTerminalDetails(details.result, !manager.listAll().some(item => item.id === details.monitorId))
       : contentDetailLines(message);
     return createToolExecutionWrapper(
@@ -585,9 +586,9 @@ function formatTimeout(milliseconds: number): string {
 }
 
 interface MonitorMessageDetails {
-  description: string;
+  description?: string;
   monitorId?: string;
-  result: MonitorTerminalResult;
+  result?: MonitorTerminalResult | null;
 }
 
 /** Bounded width for a label derived from the command head. */

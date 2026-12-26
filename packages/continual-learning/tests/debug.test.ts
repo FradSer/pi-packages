@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
@@ -588,7 +588,10 @@ describe("debug inspector", () => {
     try {
       const outside = path.join(f.root, "outside"); writeFileSync(outside, JSON.stringify(f.row("outside")) + "\n", { mode: 0o600 });
       symlinkSync(outside, path.join(f.directory, "linked.jsonl"));
-      writeFileSync(path.join(f.directory, "public.jsonl"), JSON.stringify(f.row("public")) + "\n", { mode: 0o644 });
+      const publicLog = path.join(f.directory, "public.jsonl");
+      writeFileSync(publicLog, JSON.stringify(f.row("public")) + "\n", { mode: 0o600 });
+      // A restrictive umask would turn a requested 0644 into a private file.
+      chmodSync(publicLog, 0o644);
       const report = inspectDebug({ project: f.project, agentDir: f.agentDir });
       expect(report.recordsRead).toBe(0);
       expect(report.incomplete).toBe(true);

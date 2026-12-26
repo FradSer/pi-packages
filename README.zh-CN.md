@@ -48,6 +48,8 @@ TUI 操作行显示子代理名称和任务摘要，精确的会话与输入标�
 pi install npm:@fradser/pi-agent-teams
 ```
 
+已包含 Subagents，无需单独安装。
+
 ### [`@fradser/pi-btw`](packages/btw/)
 
 在只读浮层中回答旁路问题，不会把问题加入当前会话历史。
@@ -277,6 +279,10 @@ pi install npm:@fradser/pi-utils
 pi install npm:@fradser/pi-vision
 ```
 
+## 本地示例
+
+从仓库加载 [Open Artifacts 示例](examples/artifact/) 可启用 `/artifact` 菜单。实际执行工作流需要单独安装完整的 CLI。
+
 ## 开发
 
 ```bash
@@ -290,7 +296,9 @@ bun run check
 
 每个包将行为场景放在 `features/`，测试放在 `tests/`。
 
-`bun run check` 会运行包测试和根目录 pytest 测试、扩展 TypeScript 项目检查，以及对每个工作区包进行无需访问 registry 的打包清单检查。使用 `bun run check:install` 可以单独审计当前 Pi 设置文件中的已安装包。
+`bun run check` 会运行包测试，检查扩展和端到端测试的类型，执行离线 CLI 验收，并验证打包清单和 agent-teams 打包后的运行环境。使用 `bun run check:install` 可以单独审计当前 Pi 设置文件中的已安装包。
+
+在支持 POSIX 的系统上使用最新的 Node 22 或 24，运行 `bun run typecheck:e2e` 和 `bun run test:e2e` 即可单独验证 CLI。测试使用临时主目录、独立设置、仓库锁定的 Pi CLI 和预设响应，无需模型密钥。监控记录和子进程诊断保留在 Git 忽略的 `.e2e/` 目录中。
 
 测试需要 Python 3、`pytest` 以及供子进程测试使用的 Bun 1.4.1。CI 工作流会在运行 `bun run check` 前安装这两个运行时。安装、测试和打包全部由 Bun 负责；发布本身交给 npm CLI（11.5.1 或更新），因为只有 npm 能附带 provenance 证明并使用 OIDC Trusted Publishing。
 

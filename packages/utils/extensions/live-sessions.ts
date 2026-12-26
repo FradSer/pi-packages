@@ -20,7 +20,7 @@ import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-c
 import { notifyPi, safeDisplayText } from "@fradser/pi-kit";
 import { startServer } from "./live-sessions/server.ts";
 import { execute } from "./live-sessions/client.ts";
-import { controlDirectory } from "./live-sessions/transport.ts";
+import { controlDirectory, transportUnavailableReason } from "./live-sessions/transport.ts";
 import type { Session } from "./live-sessions/protocol.ts";
 
 /** Rows shown before the list is truncated. */
@@ -130,6 +130,17 @@ async function confirmDelivery(sessionId: string, requestId: string): Promise<bo
 }
 
 export default function registerLiveSessions(pi: ExtensionAPI): void {
+	const unavailable = transportUnavailableReason();
+	if (unavailable) {
+		pi.registerCommand("live-sessions", {
+			description: "Private live-session control requires Unix sockets",
+			handler: async (_args, ctx) => {
+				notifyPi(ctx.ui, unavailable, "warning");
+			},
+		});
+		return;
+	}
+
 	let server: Awaited<ReturnType<typeof startServer>> | undefined;
 	/**
 	 * Why this session has no live control, or null when it has one.

@@ -168,7 +168,8 @@ def expected_entries(packages: tuple[str, ...]) -> set[Path]:
         directory = REPO / "packages" / package
         manifest = json.loads((directory / "package.json").read_text(encoding="utf-8"))
         assert manifest["pi"]["extensions"][0] == "./index.ts"
-        entries.update((directory / entry).resolve() for entry in manifest["pi"]["extensions"])
+        entries.update((directory / entry).resolve() for entry in manifest["pi"]["extensions"]
+                       if (directory / entry).is_file())
     return entries
 
 
@@ -252,9 +253,12 @@ def test_coordination_tarballs_ship_declared_entries(declared_install: Install, 
         assert "package/index.ts" in archive.getnames(), "packed entry is missing"
         assert "package/src/extension.ts" in archive.getnames() or "package/src/index.ts" in archive.getnames()
         for entry in declared[1:]:
-            assert entry.startswith("./node_modules/"), entry
-            assert (directory / entry).resolve().is_file(), entry
-            dependency = "/".join(Path(entry).parts[1:-1])
+            if entry.startswith("./node_modules/"):
+                assert (directory / entry).resolve().is_file(), entry
+                dependency = "/".join(Path(entry).parts[1:-1])
+            else:
+                assert entry == "../pi-subagents/index.ts", entry
+                dependency = "@fradser/pi-subagents"
             assert dependency in manifest["dependencies"], manifest
         for section in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
             assert all("workspace:" not in spec for spec in manifest.get(section, {}).values())

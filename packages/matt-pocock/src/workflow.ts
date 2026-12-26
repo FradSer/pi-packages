@@ -190,10 +190,10 @@ const userCapabilitySummaries: Record<string, string> = {
 
 export function availableWorkflowsGuidance(): string {
   const workflows = workflowRoutes()
-    .map((route) => `- ${route.route}: ${route.description} Call: ${JSON.stringify({ mode: "workflow", route: route.route })}`)
+    .map((route) => `- ${JSON.stringify({ mode: "workflow", route: route.route })} ${route.description}`)
     .join("\n");
   const capabilities = modelStandaloneCapabilities()
-    .map((capability) => `- ${capability.id}: ${capability.description} Call: ${JSON.stringify({ mode: "capability", capability: capability.id })}`)
+    .map((capability) => `- ${JSON.stringify({ mode: "capability", capability: capability.id })} ${capability.description}`)
     .join("\n");
   // Without this list the user-invoked capabilities are invisible here, so a request
   // like "grill me" has no route and the package is silently skipped. The entries stay
@@ -204,14 +204,7 @@ export function availableWorkflowsGuidance(): string {
     .join("\n");
   return `## Available Matt Pocock Workflows and Capabilities
 
-Use matt_pocock_workflow for structured engineering workflows or a listed standalone capability. Do not activate a workflow for routine work that another loaded skill already owns.
-
-When a user request matches a multi-step engineering task, proactively activate the structured workflow:
-- New feature, requirement, or end-to-end initiative: start idea-to-ship.
-- Reproducing, diagnosing, or fixing a hard or non-trivial bug: start hard-bug.
-- Exploring and restructuring codebase architecture or deepening shallow modules: start architecture.
-- Charting ambiguous initiatives with decision tickets: start wayfinding.
-- Categorizing and triaging issue tracker tickets: start triage.
+For matching multi-step engineering tasks, start a workflow first with matt_pocock_workflow. Follow the returned procedure for this task. Do not activate a workflow for routine work another skill owns.
 
 Workflows:
 ${workflows}
@@ -219,10 +212,8 @@ ${workflows}
 Model-reachable standalone capabilities:
 ${capabilities}
 
-User-invoked capabilities: the user starts these by name, so run one only when the user explicitly asked for it, and never substitute a different capability. Call: {"mode":"user-capability","capability":"<id>"}.
+User-invoked capabilities require an explicit request by name. Never substitute. Call: {"mode":"user-capability","capability":"<id>"}.
 ${userCapabilities}
 
-For an explicitly requested capability, load its listed call before applying its method. A schema rejection means the capability was not loaded: correct mode and required fields using the exact call above; do not repeat the same rejected arguments or silently claim execution.
-
-Workflow state is deliberate and task-scoped. When relevant, start a workflow first with matt_pocock_workflow (mode: "workflow"); the started workflow carries its procedure and next-step guidance.`;
+Load requested capabilities via matt_pocock_workflow before applying them. A schema rejection loads nothing. Correct the mode and fields using the listed call before retrying.`;
 }

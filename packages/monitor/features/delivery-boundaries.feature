@@ -2,6 +2,12 @@ Feature: Monitor terminal delivery at the Pi tool boundary
   Background:
     Given the monitor extension is loaded in Pi v1.0
 
+  Scenario: Resume a transcript with legacy monitor metadata
+    Given a persisted monitor-result contains delivery details without a terminal result
+    When Pi restores and expands the message
+    Then both views render without throwing
+    And the expanded view shows the saved report text
+
   Scenario: A mixed tool batch waits for the terminal contract
     Given a UI-host assistant batch calls monitor_start and an ordinary tool
     When the monitor command reaches its terminal result
