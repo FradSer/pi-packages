@@ -130,6 +130,18 @@ async function confirmDelivery(sessionId: string, requestId: string): Promise<bo
 }
 
 export default function registerLiveSessions(pi: ExtensionAPI): void {
+	// Node uses named pipes on Windows. Skipping only the Unix permission
+	// checks would lose the same-user boundary and still leave no socket file.
+	if (process.platform === "win32") {
+		pi.registerCommand("live-sessions", {
+			description: "Private live-session control requires Unix sockets",
+			handler: async (_args, ctx) => {
+				notifyPi(ctx.ui, "Native Windows lacks the private Unix socket transport. Run Pi in WSL for /live-sessions.", "warning");
+			},
+		});
+		return;
+	}
+
 	let server: Awaited<ReturnType<typeof startServer>> | undefined;
 	/**
 	 * Why this session has no live control, or null when it has one.

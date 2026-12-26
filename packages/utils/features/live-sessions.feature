@@ -1,4 +1,10 @@
 Feature: Control only live Pi sessions through private sockets
+  Scenario: Native Windows starts quietly without a private Unix socket
+    Given the host uses native Windows
+    When Pi registers the extension
+    Then no Unix socket lifecycle or discovery hook is installed
+    And invoking /live-sessions explains that it requires a Unix host or WSL
+
   Scenario: Reject non-string command values without coercion
     Given a versioned request with an array or object command
     When the request crosses the protocol boundary

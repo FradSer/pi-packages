@@ -117,6 +117,25 @@ function commandCtx(notifications: { message: string; level: string }[], hasUI =
   } as unknown as ExtensionContext;
 }
 
+test('native Windows skips Unix socket startup and explains the limitation on demand', async () => {
+  const hooks = new Map<string, (event: unknown, ctx: ExtensionContext) => Promise<void>>();
+  const commands = new Map<string, { handler: (args: string, ctx: ExtensionContext) => Promise<void>; getArgumentCompletions?: unknown }>();
+  const notifications: { message: string; level: string }[] = [];
+  const original = Object.getOwnPropertyDescriptor(process, 'platform')!;
+  try {
+    Object.defineProperty(process, 'platform', { ...original, value: 'win32' });
+    registerLiveSessions(fakePi(hooks, commands, []));
+  } finally {
+    Object.defineProperty(process, 'platform', original);
+  }
+  assert.equal(hooks.size, 0);
+  const command = commands.get('live-sessions')!;
+  assert.equal(command.getArgumentCompletions, undefined);
+  for (const args of ['', 'instance hello']) await command.handler(args, commandCtx(notifications));
+  assert.equal(notifications.length, 2);
+  for (const notice of notifications) assert.match(notice.message, /Windows.*WSL/);
+});
+
 test('extension opens no factory resource and rotates targets across session lifecycle', async () => {
   const directory = await mkdtemp(join('/tmp', 'psc-'));
   const previous = process.env.PI_UTILS_LIVE_SESSIONS_DIR;

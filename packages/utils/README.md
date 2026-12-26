@@ -202,6 +202,10 @@ discovery failure reports its cause, and a session that cannot open its socket
 remembers that failure and reports it on the next listing, so an unusable control
 directory never reads as an empty one.
 
+Live control requires Unix sockets with owner-only permissions. On native
+Windows, sessions start without opening a socket. The command explains how
+to use Pi in WSL instead. Other utilities remain available.
+
 Sockets live in `~/.pi/live-sessions`, overridable for integration hosts with
 `PI_UTILS_LIVE_SESSIONS_DIR`. The user-owned directory is mode 0700 and sockets
 are mode 0600. The feature opens no TCP listener and treats same-user processes
