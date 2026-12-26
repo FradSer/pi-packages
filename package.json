@@ -11,12 +11,14 @@
   "scripts": {
     "test": "bun test packages/impeccable/tests packages/open-deskos/tests packages/utils/tests/live-sessions*.test.ts packages/monitor/tests/*.test.ts packages/continual-learning/tests/*.test.ts packages/kit/tests/hidden-thinking.test.ts packages/context/tests/hidden-thinking.test.ts",
     "test:py": "uv run pytest tests",
+    "test:e2e": "node --import tsx --test --test-concurrency=1 tests/official-e2e/*.e2e.ts",
+    "typecheck:e2e": "bun x tsc --noEmit -p tsconfig.e2e.json",
     "check:install": "bun scripts/check-installation.mjs",
     "example:sdk": "bun examples/sdk-session.ts",
     "publish": "bun run check && bun scripts/publish-release.mjs",
     "publish:dry-run": "bun run pack:check",
     "typecheck": "bun x tsc --noEmit -p tsconfig.extensions.json",
-    "check": "bun run test && bun run typecheck && bun run pack:check && bun run check:agent-teams-packed",
+    "check": "bun run test && bun run typecheck && bun run typecheck:e2e && bun run test:e2e && bun run pack:check && bun run check:agent-teams-packed",
     "check:agent-teams-packed": "node scripts/check-agent-teams-packed.mjs",
     "pack:check": "bun scripts/publish-release.mjs --check"
   },
