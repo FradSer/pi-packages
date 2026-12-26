@@ -305,6 +305,10 @@ Bridges images to a configured vision-capable model when the active Pi model onl
 pi install npm:@fradser/pi-vision
 ```
 
+## Local examples
+
+The opt-in [Open Artifacts example](examples/artifact/) adds an `/artifact` menu to a local checkout. Its workflows require a separately installed CLI for execution.
+
 ## Development
 
 ```bash

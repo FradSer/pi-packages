@@ -279,6 +279,10 @@ pi install npm:@fradser/pi-utils
 pi install npm:@fradser/pi-vision
 ```
 
+## 本地示例
+
+从仓库加载 [Open Artifacts 示例](examples/artifact/) 可启用 `/artifact` 菜单。实际执行工作流需要单独安装完整的 CLI。
+
 ## 开发
 
 ```bash
