@@ -12,6 +12,7 @@
     "types": []
   },
   "include": [
+    "examples/artifact/index.ts",
     "packages/*/index.ts",
     "packages/*/extensions/**/*.ts",
     "packages/*/src/**/*.ts",
