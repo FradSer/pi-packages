@@ -3,10 +3,13 @@ import { createAssistantMessageEventStream, type AssistantMessage } from "@earen
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import assert from "node:assert/strict";
-import { convertResponsesMessages } from "@earendil-works/pi-ai/api/openai-responses-shared";
+import { createRequire } from "node:module";
 import { appendFileSync } from "node:fs";
 import { stripVTControlCharacters } from "node:util";
 import monitor from "../src/index.ts";
+
+const { convertResponsesMessages } = createRequire(import.meta.url)("./responses-converter.mjs") as
+  typeof import("@earendil-works/pi-ai/api/openai-responses-shared");
 
 export default function (pi: ExtensionAPI): void {
   let step = 0;

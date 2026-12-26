@@ -5,9 +5,11 @@ Feature: Repository quality gates
   Scenario: The check command runs all local quality gates
     Given the repository dependencies are installed
     When a contributor runs `bun run check`
-    Then package and root pytest suites run
+    Then the native package tests run
     And the extension TypeScript project is checked
+    And the offline installation and real Pi CLI tests are typechecked and run
     And every workspace package is pack-validated without publishing
+    And the packed agent-teams runtime is checked
 
   Scenario: Pull requests and releases share the quality gate
     Given GitHub Actions installs Node, Bun, and pytest

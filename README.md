@@ -312,7 +312,7 @@ bun install
 bun run test
 bun run typecheck
 bun run pack:check
-# or run all three checks together
+# or run all checks, including offline CLI acceptance
 bun run check
 ```
 
@@ -325,7 +325,9 @@ need no extra step, because Pi installs their declared dependencies.
 
 Each package keeps behavior scenarios in `features/` and tests in `tests/`.
 
-`bun run check` runs the package and root pytest suites, the extension TypeScript project, and a registry-free packed-manifest check for every workspace package. Use `bun run check:install` separately to audit the packages in the live Pi settings file.
+`bun run check` runs package tests, typechecks the extensions and acceptance tests, exercises the offline CLI, and verifies packed manifests and the packed agent-teams runtime. Use `bun run check:install` separately to audit live Pi settings.
+
+To focus on CLI acceptance, run `bun run typecheck:e2e` and `bun run test:e2e` on a POSIX host with current Node 22 or 24. The suite uses temporary homes, disposable settings, the pinned Pi CLI and scripted providers. Monitor traces and subprocess diagnostics stay under the ignored `.e2e/` directory. No model credentials are needed.
 
 The test suite requires Python 3 with `pytest` and Bun 1.4.1 for subprocess fixtures. The CI workflows install both runtimes before running `bun run check`. Bun owns installation, testing, and packing; the npm CLI (11.5.1 or newer) performs the publish itself, because only npm can attach a provenance statement and use OIDC Trusted Publishing.
 

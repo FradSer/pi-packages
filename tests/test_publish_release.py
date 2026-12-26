@@ -653,7 +653,12 @@ def test_root_quality_feature_and_scripts_are_declared() -> None:
 
     manifest = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
     assert manifest["scripts"]["test"] in ("python3 -m pytest packages tests", "uv run pytest packages tests") or "bun test" in manifest["scripts"]["test"]
-    assert manifest["scripts"]["check"] == "bun run test && bun run typecheck && bun run pack:check"
+    assert manifest["scripts"]["check"] == (
+        "bun run test && bun run typecheck && bun run typecheck:e2e && bun run test:e2e"
+        " && bun run pack:check && bun run check:agent-teams-packed"
+    )
+    assert manifest["scripts"]["typecheck:e2e"] == "bun x tsc --noEmit -p tsconfig.e2e.json"
+    assert manifest["scripts"]["test:e2e"] == "node --import tsx --test --test-concurrency=1 tests/official-e2e/*.e2e.ts"
     assert manifest["scripts"]["typecheck"] == "bun x tsc --noEmit -p tsconfig.extensions.json"
     assert manifest["scripts"]["pack:check"] == "bun scripts/publish-release.mjs --check"
     assert manifest["scripts"]["publish"] == "bun run check && bun scripts/publish-release.mjs"
