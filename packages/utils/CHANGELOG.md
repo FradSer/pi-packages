@@ -1,5 +1,11 @@
 # @fradser/pi-utils
 
+## 0.6.1
+
+### Patch Changes
+
+- a5977c1: Avoid Unix socket startup errors on native Windows. The live-sessions command now explains the WSL requirement when invoked, and the client returns `unsupported_platform`. Unix transport permissions remain unchanged.
+
 ## 0.6.0
 
 ### Minor Changes

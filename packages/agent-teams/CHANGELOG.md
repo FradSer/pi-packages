@@ -1,5 +1,15 @@
 # @fradser/pi-agent-teams
 
+## 2.0.0
+
+### Major Changes
+
+- 2686f5c: Remove the task plugin dependency and its leader task tools. Work Items now use an internal task domain; spawned teammates keep their own claim/submit tool. Installations no longer load or register `create_task`, `get_task`, `list_tasks`, or `update_task`.
+
+### Patch Changes
+
+- 204b91c: Load Subagents when npm hoists it alongside Agent Teams. The same Subagents entry still registers once when this npm installation is also explicitly configured in Pi.
+
 ## 1.0.0
 
 ### Major Changes

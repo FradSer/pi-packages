@@ -1,5 +1,11 @@
 # pi-matt-pocock
 
+## 0.3.1
+
+### Patch Changes
+
+- 0bf06af: Shorten the per-turn workflow catalog by listing each route once. Keep the exact gateway calls and the explicit-request rule for user-invoked capabilities.
+
 ## 0.3.0
 
 ### Minor Changes
