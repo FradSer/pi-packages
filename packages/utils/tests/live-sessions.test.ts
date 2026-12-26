@@ -117,6 +117,23 @@ function commandCtx(notifications: { message: string; level: string }[], hasUI =
   } as unknown as ExtensionContext;
 }
 
+test('native Windows rejects direct client requests before Unix permission checks', async () => {
+  const original = Object.getOwnPropertyDescriptor(process, 'platform')!;
+  try {
+    Object.defineProperty(process, 'platform', { ...original, value: 'win32' });
+    for (const command of ['list', 'status', 'send']) {
+      const response = await execute(request(command, { sessionId: 'session', text: 'hello' }), '');
+      assert.equal(response.requestId, 'test');
+      assert.equal(response.ok, false);
+      assert.equal(response.error?.code, 'unsupported_platform');
+      assert.match(response.error!.message, /Windows.*WSL/);
+    }
+    assert.equal((await execute(null)).error?.code, 'invalid_request');
+  } finally {
+    Object.defineProperty(process, 'platform', original);
+  }
+});
+
 test('native Windows skips Unix socket startup and explains the limitation on demand', async () => {
   const hooks = new Map<string, (event: unknown, ctx: ExtensionContext) => Promise<void>>();
   const commands = new Map<string, { handler: (args: string, ctx: ExtensionContext) => Promise<void>; getArgumentCompletions?: unknown }>();

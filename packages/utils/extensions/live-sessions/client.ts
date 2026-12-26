@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { checkDirectory, controlDirectory, exchange } from "./transport.ts";
+import { checkDirectory, controlDirectory, exchange, transportUnavailableReason } from "./transport.ts";
 import { failure, parseRequest, type Response } from "./protocol.ts";
 
 export async function execute(value: unknown, directory = controlDirectory()): Promise<Response> {
@@ -11,6 +11,8 @@ export async function execute(value: unknown, directory = controlDirectory()): P
 		return failure(null, "invalid_request", "Invalid version, command, requestId, target, or text");
 	}
 	const { requestId } = request;
+	const unavailable = transportUnavailableReason();
+	if (unavailable) return failure(requestId, "unsupported_platform", unavailable);
 	try {
 		await checkDirectory(directory);
 	} catch (error) {

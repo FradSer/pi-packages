@@ -4,6 +4,14 @@ import { homedir } from "node:os";
 import { createConnection, type Socket } from "node:net";
 import { MAX_BYTES, TIMEOUT_MS, type Response, type Request } from "./protocol.ts";
 
+/** Node uses named pipes on Windows. Skipping Unix permission checks would
+ * lose the same-user boundary and still leave no socket file to discover. */
+export function transportUnavailableReason(): string | undefined {
+	return process.platform === "win32"
+		? "Native Windows lacks the private Unix socket transport. Run Pi in WSL for /live-sessions."
+		: undefined;
+}
+
 export function controlDirectory(): string {
 	return process.env.PI_UTILS_LIVE_SESSIONS_DIR ?? join(homedir(), ".pi", "live-sessions");
 }
