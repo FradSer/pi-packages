@@ -2,6 +2,12 @@ Feature: Matt Pocock workflow harness
   Expose Matt Pocock engineering workflows through one Pi harness command
   without globally discoverable child skills.
 
+  Scenario: Idle routing fits the shared per-turn guidance budget
+    Given all workflow routes and standalone capabilities are available
+    When the gateway builds the idle catalog
+    Then the guidance includes every route and capability with its call shape
+    And the catalog fits within 4,100 characters
+
   Scenario: Adversarial gateway requests preserve the current work item
     Given a Pi v1 session has an active workflow or standalone disclosure chain
     When malformed, incompatible, repeated, or unauthorized requests are attempted

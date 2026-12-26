@@ -1438,6 +1438,7 @@ def test_catalog_guidance_supplies_exact_calls_for_every_entry() -> None:
         import {modelStandaloneCapabilities,userStandaloneCapabilities,workflowRoutes} from "./packages/matt-pocock/src/catalog.ts";
         const guidance = availableWorkflowsGuidance();
         console.log(JSON.stringify({
+          length:guidance.length,
           capabilities:modelStandaloneCapabilities().map(c=>guidance.includes(JSON.stringify({mode:"capability",capability:c.id}))),
           userCapabilities:userStandaloneCapabilities().map(c=>guidance.includes(`- ${c.id}:`)),
           userCapabilityCall:guidance.includes(JSON.stringify({mode:"user-capability",capability:"<id>"})),
@@ -1447,6 +1448,8 @@ def test_catalog_guidance_supplies_exact_calls_for_every_entry() -> None:
     assert all(result['capabilities'])
     assert all(result['userCapabilities'])
     assert all(result['routes'])
+    assert result['userCapabilityCall']
+    assert result['length'] <= 4100
 
 
 def test_operation_schemas_expose_all_choices_at_the_object_root() -> None:
